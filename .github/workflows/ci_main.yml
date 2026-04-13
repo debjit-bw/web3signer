@@ -65,13 +65,11 @@ jobs:
           fetch-depth: 0
           fetch-tags: true
 
-      # v4.0.0
       - name: Set up QEMU
-        uses: docker/setup-qemu-action@ce360397dd3f832beb865e1373c09c0e9f86d70a
+        uses: docker/setup-qemu-action@v3
 
-      # v4.0.0
       - name: Set up Docker Buildx
-        uses: docker/setup-buildx-action@4d04d5d9486b7bd6fa91e7baf45bbb4f8b9deedd
+        uses: docker/setup-buildx-action@v3
 
       - uses: actions/download-artifact@v8
         with:
@@ -103,9 +101,8 @@ jobs:
           echo "build-date=$(date --utc --rfc-3339=seconds)" >> $GITHUB_OUTPUT
           echo "vcs-ref=${{ github.sha }}" >> $GITHUB_OUTPUT
 
-      # v7.0.0
       - name: Build and export to docker
-        uses: docker/build-push-action@d08e5c354a6adb9ed34480a06d141179aa583294
+        uses: docker/build-push-action@v6
         env:
           DOCKER_BUILD_SUMMARY: false
         with:
@@ -138,9 +135,8 @@ jobs:
           SUMMARY_CONTENT+="\n</code></pre></details>\n"
           echo -e "$SUMMARY_CONTENT" >> $GITHUB_STEP_SUMMARY  
 
-      # 0.35.0
       - name: Run Trivy vulnerability scanner
-        uses: aquasecurity/trivy-action@57a97c7e7821a5776cebc9bb87c984fa69cba8f1
+        uses: aquasecurity/trivy-action@master
         with:
           image-ref: 'web3signer:test'
           format: 'sarif'
@@ -148,9 +144,8 @@ jobs:
           vuln-type: 'os,library'
           severity: 'CRITICAL,HIGH'
 
-      # 4
       - name: Upload Trivy scan results to GitHub Security tab
-        uses: github/codeql-action/upload-sarif@914d7a8ee403759976378e9102c842b0059e5163
+        uses: github/codeql-action/upload-sarif@v3
         if: always()
         with:
           sarif_file: 'trivy-results.sarif'
@@ -163,9 +158,8 @@ jobs:
           username: ${{ github.actor }}
           password: ${{ secrets.GITHUB_TOKEN }}
 
-      # v7.0.0
       - name: Build and push to registry
-        uses: docker/build-push-action@d08e5c354a6adb9ed34480a06d141179aa583294
+        uses: docker/build-push-action@v6
         with:
           platforms: linux/amd64,linux/arm64
           file: docker/Dockerfile
@@ -300,11 +294,9 @@ jobs:
             echo 'EOF'
           } >> $GITHUB_OUTPUT
 
-      # Create release tag and attach the distribution
-      # v2.6.1
       - name: Web3Signer Release
         id: release
-        uses: softprops/action-gh-release@153bb8e04406b158c6c84fc1615b65b24149a1fe
+        uses: softprops/action-gh-release@v2
         with:
           files: |
             build/distributions/web3signer-${{ needs.build.outputs.publish-version }}.tar.gz
